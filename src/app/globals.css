@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* Platform identity. Invitation templates set their own --inv-* variables. */
+@theme {
+  --color-paper: #f4f5f2;
+  --color-surface: #ffffff;
+  --color-ink: #17211e;
+  --color-muted: #5b6661;
+  --color-pandan: #1f5d4c;
+  --color-pandan-deep: #174839;
+  --color-kunyit: #e3a72f;
+  --color-line: #d5dad4;
+  --color-control: #7e8a84; /* input borders: 3:1 against surface */
+  --color-danger: #b4322a;
+
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.2;
+  --text-headline: 2.5rem;
+  --text-headline--line-height: 1.1;
+  --text-display: 4rem;
+  --text-display--line-height: 1;
+
+  --radius-control: 6px;
+  --shadow-raised: 0 16px 40px -16px rgb(23 33 30 / 0.28);
+}
+
+@theme inline {
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+
+  :focus-visible {
+    @apply outline-pandan outline-2 outline-offset-2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
+}

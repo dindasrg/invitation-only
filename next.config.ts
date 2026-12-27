@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {
@@ -13,5 +11,8 @@ const nextConfig: NextConfig = {
     },
   },
 };
+
+// Gives `next dev` local versions of the Cloudflare bindings.
+initOpenNextCloudflareForDev();
 
 export default nextConfig;
