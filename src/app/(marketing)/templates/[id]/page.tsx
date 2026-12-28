@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { copy } from "@/lib/copy/id";
 import { fixtures } from "@/templates/fixtures";
 import { getTemplate, templates } from "@/templates/registry";
 
@@ -18,5 +19,5 @@ export default async function TemplateDemo({ params }: PageProps<"/templates/[id
   const { Template } = await template.load();
   const sample = fixtures.lengkap;
 
-  return <Template {...sample} guest={{ name: "Nama Tamu", maxPax: 2 }} actions={null} />;
+  return <Template {...sample} guest={{ name: copy.catalogue.sampleGuest, maxPax: 2 }} actions={null} />;
 }

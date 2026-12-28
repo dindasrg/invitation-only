@@ -35,4 +35,5 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npx wrangler d1 migrations apply invitation-only --remote
       - run: npm run deploy
