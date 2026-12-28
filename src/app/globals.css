@@ -47,6 +47,16 @@
   :focus-visible {
     @apply outline-pandan outline-2 outline-offset-2;
   }
+
+  /* Invitation templates bring their own display face and accent. */
+  [data-invitation] :where(h1, h2, h3) {
+    font-family: var(--inv-display);
+    font-weight: 400;
+  }
+
+  [data-invitation] :focus-visible {
+    outline-color: var(--inv-accent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

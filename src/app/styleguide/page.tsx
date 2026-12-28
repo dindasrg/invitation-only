@@ -6,6 +6,8 @@ import { TextAreaField, TextField } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToastProvider } from "@/components/ui/toast";
 import { isDatabaseReachable } from "@/lib/data/health";
+import { fixtures } from "@/templates/fixtures";
+import { templates } from "@/templates/registry";
 import { Demos } from "./demos";
 
 // Internal review page for the UI primitives. Remove before launch (Phase 8).
@@ -45,6 +47,20 @@ export default async function Styleguide() {
         <p className="mt-2 text-muted">
           D1: <strong className="text-ink">{databaseOk ? "terhubung" : "gagal"}</strong>
         </p>
+
+        <Section title="Templat">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {Object.keys(templates).flatMap((id) =>
+              Object.keys(fixtures).map((fixture) => (
+                <li key={`${id}-${fixture}`}>
+                  <a className="text-pandan underline" href={`/styleguide/templates/${id}/${fixture}`}>
+                    {id} · {fixture}
+                  </a>
+                </li>
+              )),
+            )}
+          </ul>
+        </Section>
 
         <Section title="Warna">
           <ul className="grid grid-cols-4 gap-3 text-sm">

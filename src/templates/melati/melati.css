@@ -1,0 +1,73 @@
+/* Keyframes and state-driven motion that utilities can't express. */
+
+.m-strand {
+  transform-origin: top center;
+  animation: m-sway 6s ease-in-out infinite alternate;
+}
+
+[data-offscreen] .m-strand {
+  animation-play-state: paused;
+}
+
+@keyframes m-sway {
+  from {
+    transform: rotate(-1deg);
+  }
+  to {
+    transform: rotate(1deg);
+  }
+}
+
+/* Opening: the strands part like a curtain and the names brighten. */
+.m-curtain,
+.m-names {
+  transition:
+    transform 1100ms cubic-bezier(0.33, 0, 0.2, 1),
+    opacity 1100ms ease-out;
+}
+
+.m-names {
+  opacity: 0.9;
+}
+
+[data-open] .m-curtain-left {
+  transform: translateX(-32cqw);
+  opacity: 0.4;
+}
+
+[data-open] .m-curtain-right {
+  transform: translateX(32cqw);
+  opacity: 0.4;
+}
+
+[data-open] .m-names {
+  opacity: 1;
+}
+
+/* Section entry: scroll-linked. Without support, content simply shows. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .m-rise {
+      animation: m-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-strand {
+    animation: none;
+  }
+
+  [data-open] .m-curtain {
+    transform: none;
+  }
+}
