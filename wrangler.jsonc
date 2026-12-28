@@ -9,6 +9,8 @@
     "binding": "ASSETS"
   },
   "observability": { "enabled": true },
+  // The address sign-in returns to. .dev.vars overrides it locally.
+  "vars": { "BETTER_AUTH_URL": "https://invitation-only.invitation-only.workers.dev" },
   "d1_databases": [
     {
       "binding": "DB",

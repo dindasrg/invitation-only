@@ -30,6 +30,18 @@ export const copy = {
     demo: "Lihat demo",
     sampleGuest: "Nama Tamu",
   },
+  login: {
+    title: "Masuk",
+    intro: "Masuk untuk membuat dan mengelola undangan Anda.",
+    google: "Lanjutkan dengan Google",
+    opening: "Membuka Google…",
+    failed: "Gagal masuk. Silakan coba lagi.",
+  },
+  dashboard: {
+    title: "Dasbor",
+    signedInAs: (email: string) => `Anda masuk sebagai ${email}.`,
+    signOut: "Keluar",
+  },
   notFound: {
     title: "Halaman tidak ditemukan",
     body: "Periksa kembali tautan yang Anda buka.",
