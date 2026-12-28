@@ -21,6 +21,13 @@ export const templates: Record<string, TemplateDefinition> = {
   },
 };
 
+export const defaultTemplateId = "melati";
+
+/** For stored choices: a template that no longer exists falls back to the default. */
+export function getTemplateOrDefault(id: string): TemplateDefinition {
+  return getTemplate(id) ?? templates[defaultTemplateId];
+}
+
 export function getTemplate(id: string): TemplateDefinition | undefined {
   return Object.hasOwn(templates, id) ? templates[id] : undefined;
 }

@@ -1,11 +1,28 @@
 import type { TimeZone } from "@/templates/types";
 
 // Indonesian zones have fixed offsets and these standard labels.
-const zoneLabels: Record<TimeZone, string> = {
+export const zoneLabels: Record<TimeZone, string> = {
   "Asia/Jakarta": "WIB",
   "Asia/Makassar": "WITA",
   "Asia/Jayapura": "WIT",
 };
+
+const zoneOffsets: Record<TimeZone, number> = {
+  "Asia/Jakarta": 7,
+  "Asia/Makassar": 8,
+  "Asia/Jayapura": 9,
+};
+
+/** "2027-06-12" and "09:00" as a couple types them, to UTC ms. */
+export function zonedToUtc(date: string, time: string, timeZone: TimeZone) {
+  return Date.parse(`${date}T${time}:00+0${zoneOffsets[timeZone]}:00`);
+}
+
+/** The reverse, in the shape date and time inputs expect. */
+export function utcToZoned(ms: number, timeZone: TimeZone) {
+  const local = new Date(ms + zoneOffsets[timeZone] * 3_600_000).toISOString();
+  return { date: local.slice(0, 10), time: local.slice(11, 16) };
+}
 
 function format(ms: number, timeZone: TimeZone, options: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat("id-ID", { timeZone, ...options }).format(ms);
