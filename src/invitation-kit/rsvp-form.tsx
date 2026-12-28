@@ -4,18 +4,31 @@ import { useState, useTransition } from "react";
 import { copy } from "@/lib/copy/id";
 import type { GuestActions, RsvpView } from "@/templates/types";
 
-type Props = { maxPax: number; initial: RsvpView | null; action: GuestActions["rsvp"] | null };
+type Props = {
+  maxPax: number;
+  initial: RsvpView | null;
+  action: GuestActions["rsvp"] | null;
+  /** "sentence" words the form as a statement with large choices. */
+  layout?: "compact" | "sentence";
+};
 
 const choice =
   "flex min-h-12 cursor-pointer items-center justify-center rounded-(--inv-radius) border border-(--inv-line) px-4 text-lg " +
   "transition duration-[120ms] active:scale-[0.98] has-checked:border-(--inv-accent) has-checked:bg-(--inv-accent) has-checked:text-(--inv-bg) " +
   "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--inv-accent)";
 
+// The checked choice is marked with the template's --inv-mark.
+const largeChoice =
+  "block cursor-pointer text-3xl leading-snug text-(--inv-ink)/70 underline decoration-(--inv-line) underline-offset-8 " +
+  "transition duration-[120ms] active:scale-[0.98] has-checked:bg-(--inv-mark) has-checked:text-(--inv-ink) has-checked:decoration-(--inv-ink) " +
+  "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--inv-accent)";
+
 const submit =
   "min-h-12 w-full rounded-(--inv-radius) bg-(--inv-ink) px-5 text-lg font-bold text-(--inv-bg) " +
   "transition duration-[120ms] active:scale-[0.98] disabled:opacity-55";
 
-export function RsvpForm({ maxPax, initial, action }: Props) {
+export function RsvpForm({ maxPax, initial, action, layout = "compact" }: Props) {
+  const sentence = layout === "sentence";
   const [saved, setSaved] = useState(initial);
   const [editing, setEditing] = useState(!initial);
   const [status, setStatus] = useState(initial?.status ?? null);
@@ -70,10 +83,12 @@ export function RsvpForm({ maxPax, initial, action }: Props) {
       }}
     >
       <fieldset>
-        <legend className="mb-3 w-full text-lg">{copy.invitation.rsvpQuestion}</legend>
-        <div className="grid grid-cols-2 gap-3">
+        <legend className="mb-3 w-full text-lg">
+          {sentence ? copy.invitation.rsvpSentence : copy.invitation.rsvpQuestion}
+        </legend>
+        <div className={sentence ? "grid justify-items-start gap-3" : "grid grid-cols-2 gap-3"}>
           {(["attending", "declined"] as const).map((value) => (
-            <label key={value} className={choice}>
+            <label key={value} className={sentence ? largeChoice : choice}>
               <input
                 type="radio"
                 name="status"
@@ -83,15 +98,21 @@ export function RsvpForm({ maxPax, initial, action }: Props) {
                 onChange={() => setStatus(value)}
                 className="sr-only"
               />
-              {value === "attending" ? copy.invitation.attending : copy.invitation.declined}
+              {sentence
+                ? value === "attending"
+                  ? copy.invitation.sentenceAttending
+                  : copy.invitation.sentenceDeclined
+                : value === "attending"
+                  ? copy.invitation.attending
+                  : copy.invitation.declined}
             </label>
           ))}
         </div>
       </fieldset>
 
       {status === "attending" && maxPax > 1 && (
-        <label className="grid gap-2 text-lg">
-          {copy.invitation.pax}
+        <label className={sentence ? "flex flex-wrap items-center gap-3 text-3xl" : "grid gap-2 text-lg"}>
+          {sentence ? copy.invitation.sentencePax : copy.invitation.pax}
           <select
             value={pax}
             onChange={(e) => setPax(Number(e.target.value))}
@@ -103,6 +124,7 @@ export function RsvpForm({ maxPax, initial, action }: Props) {
               </option>
             ))}
           </select>
+          {sentence && <span>{copy.invitation.people}</span>}
         </label>
       )}
 

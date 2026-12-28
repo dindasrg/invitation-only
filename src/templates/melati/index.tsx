@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import { RsvpForm } from "@/invitation-kit/rsvp-form";
 import { SectionNav } from "@/invitation-kit/section-nav";
 import { WishForm } from "@/invitation-kit/wish-form";
@@ -18,9 +19,11 @@ export function Template({ invitation, guest, responses, actions }: TemplateProp
 
   return (
     <div data-invitation className={root}>
-      <div className="h-svh min-h-[40rem]">
-        <Cover invitation={invitation} guest={guest} />
-      </div>
+      <ViewTransition name="cover-melati" share="morph" default="none">
+        <div className="h-svh min-h-[40rem]">
+          <Cover invitation={invitation} guest={guest} />
+        </div>
+      </ViewTransition>
       <SectionNav />
 
       <main>

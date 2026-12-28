@@ -7,6 +7,18 @@ export const templates: Record<string, TemplateDefinition> = {
     tagline: "Malam yang khidmat, berhias roncean melati.",
     load: () => import("./melati"),
   },
+  pesisir: {
+    id: "pesisir",
+    name: "Pesisir",
+    tagline: "Siang yang meriah, berwarna batik pesisir utara.",
+    load: () => import("./pesisir"),
+  },
+  ruang: {
+    id: "ruang",
+    name: "Ruang",
+    tagline: "Serupa halaman majalah, dipimpin oleh foto.",
+    load: () => import("./ruang"),
+  },
 };
 
 export function getTemplate(id: string): TemplateDefinition | undefined {

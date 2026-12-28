@@ -1,0 +1,36 @@
+/* Keyframes and state-driven motion that utilities can't express. */
+
+/* Opening: the full-screen photo shrinks into its page frame. */
+.r-frame {
+  transition:
+    transform 800ms cubic-bezier(0.5, 0, 0.2, 1),
+    opacity 800ms ease-out;
+}
+
+[data-open] .r-frame {
+  transform: scale(0.86);
+}
+
+/* Section entry: photos unmask upward, text stays still. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .r-unmask {
+      animation: r-unmask ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes r-unmask {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-open] .r-frame {
+    transform: none;
+    opacity: 0.9;
+  }
+}
