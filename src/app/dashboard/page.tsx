@@ -1,24 +1,87 @@
 import type { Metadata } from "next";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Button, buttonClass } from "@/components/ui/button";
+import { CreateForm } from "@/features/wedding/create-form";
 import { requireUser } from "@/lib/auth/session";
 import { copy } from "@/lib/copy/id";
+import { listEvents } from "@/lib/data/couple/events";
+import { getWedding } from "@/lib/data/couple/wedding";
+import { defaultTemplateId, getTemplate, templates } from "@/templates/registry";
 import { signOut } from "./actions";
 
 export const metadata: Metadata = { title: copy.dashboard.title, robots: { index: false } };
 
-// Placeholder that proves sign-in works. The checklist and editors arrive in Phase 4.
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: PageProps<"/dashboard">) {
   const user = await requireUser();
+  const wedding = await getWedding();
+  const { template: requested } = await searchParams;
+  const chosen = typeof requested === "string" ? getTemplate(requested) : undefined;
+
+  // Arriving from a demo with a wedding already: try that design on it.
+  if (wedding && chosen) redirect(`/dashboard/template?template=${chosen.id}`);
+
+  const account = (
+    <form action={signOut} className="mt-16 border-t border-line pt-4">
+      <p className="text-sm break-words text-muted">{copy.dashboard.signedInAs(user.email)}</p>
+      <Button type="submit" variant="quiet" className="px-0">
+        {copy.dashboard.signOut}
+      </Button>
+    </form>
+  );
+
+  if (!wedding) {
+    return (
+      <div className="mx-auto max-w-md">
+        <h1 className="text-headline font-bold">{copy.wedding.createTitle}</h1>
+        <p className="mt-3 mb-10 text-muted">{copy.wedding.createIntro}</p>
+        <CreateForm
+          templates={Object.values(templates).map(({ id, name, tagline }) => ({ id, name, tagline }))}
+          selected={chosen?.id ?? defaultTemplateId}
+        />
+        {account}
+      </div>
+    );
+  }
+
+  const events = await listEvents();
+  const todo = [
+    !events.length && ["/dashboard/events", copy.wedding.todo.events],
+    !wedding.brideParents && ["/dashboard/details", copy.wedding.todo.brideParents, true],
+    !wedding.groomParents && ["/dashboard/details", copy.wedding.todo.groomParents, true],
+    !wedding.openingText && ["/dashboard/details", copy.wedding.todo.openingText, true],
+  ].filter((item) => item !== false) as [string, string, boolean?][];
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-headline font-bold">{copy.dashboard.title}</h1>
-      <p className="mt-3 text-muted">{copy.dashboard.signedInAs(user.email)}</p>
-      <form action={signOut} className="mt-8">
-        <Button type="submit" variant="secondary">
-          {copy.dashboard.signOut}
-        </Button>
-      </form>
-    </main>
+    <div className="max-w-xl">
+      <h1 className="text-headline font-bold break-words">
+        {wedding.brideNickname} &amp; {wedding.groomNickname}
+      </h1>
+      <p className="mt-2 text-muted">
+        {wedding.status === "published" ? copy.wedding.published : copy.wedding.draft}
+      </p>
+      <p className="mt-6">
+        <Link href="/preview" target="_blank" className={buttonClass("primary")}>
+          {copy.wedding.preview}
+        </Link>
+      </p>
+
+      <h2 className="mt-12 text-title font-bold">{copy.wedding.todoTitle}</h2>
+      {todo.length === 0 ? (
+        <p className="mt-3 text-muted">{copy.wedding.todoDone}</p>
+      ) : (
+        <ul className="mt-4 border-t border-line">
+          {todo.map(([href, label, optional]) => (
+            <li key={label} className="border-b border-line">
+              <Link href={href} className="flex min-h-14 items-center justify-between gap-4 py-2 hover:text-pandan">
+                <span>{label}</span>
+                {optional && <span className="text-sm text-muted">{copy.wedding.optional}</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {account}
+    </div>
   );
 }
