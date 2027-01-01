@@ -18,5 +18,8 @@
       "database_id": "af6f5d6a-42a0-4c13-9e77-45d66ca50e03",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  // Photos. The Images binding checks uploads and makes the stored WebP sizes.
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "ad780e4938ad40ce813dbe3d559177b9" }],
+  "images": { "binding": "IMAGES" }
 }

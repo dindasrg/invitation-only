@@ -6,7 +6,7 @@ Web app for digital wedding invitations: couple page, guest-specific links, RSVP
 ## Stack
 - Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4
 - Routes in `src/app`; `@/*` maps to `src/*`
-- Cloudflare: Workers (via `@opennextjs/cloudflare`), D1 with Drizzle, R2 for photos. Sign-in: Better Auth (Google).
+- Cloudflare: Workers (via `@opennextjs/cloudflare`), D1 with Drizzle, Workers KV for photos. Sign-in: Better Auth (Google).
 - Don't add other dependencies without asking. Keep data access behind `src/lib/data/`.
 - Interface text is Indonesian and lives in `src/lib/copy/id.ts`.
 
