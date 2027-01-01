@@ -1,11 +1,12 @@
 import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
+import { cache } from "react";
 import { getDb } from "@/lib/db";
 import { events, guests, photos, rsvps, weddings, wishes } from "@/lib/db/schema";
 import { findGuest } from "./guest";
 
 /** What this guest may see: no IDs and no other slugs. */
-export async function getInvitationBySlug(slug: string) {
+export const getInvitationBySlug = cache(async (slug: string) => {
   const guest = await findGuest(slug);
   if (!guest) return { status: "notFound" as const };
   if (guest.status !== "published") return { status: "unpublished" as const };
@@ -51,4 +52,4 @@ export async function getInvitationBySlug(slug: string) {
     guest: { name: guest.name, maxPax: guest.maxPax },
     responses: { rsvp: rsvp ?? null, wish: wish ?? null, wishes: publicWishes },
   };
-}
+});

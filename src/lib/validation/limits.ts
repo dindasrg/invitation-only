@@ -1,4 +1,9 @@
 export const MAX_EVENTS = 10;
+/** How many people one invitation link can bring. */
+export const MAX_GUEST_PAX = 20;
+export const DEFAULT_GUEST_PAX = 2;
+/** Names accepted in one paste. */
+export const MAX_GUESTS_PER_ADD = 200;
 export const MAX_GALLERY_PHOTOS = 30;
 /** Per file, after the browser has resized it. */
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
