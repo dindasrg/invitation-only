@@ -6,6 +6,7 @@ import { CreateForm } from "@/features/wedding/create-form";
 import { requireUser } from "@/lib/auth/session";
 import { copy } from "@/lib/copy/id";
 import { listEvents } from "@/lib/data/couple/events";
+import { listPhotos } from "@/lib/data/couple/photos";
 import { getWedding } from "@/lib/data/couple/wedding";
 import { defaultTemplateId, getTemplate, templates } from "@/templates/registry";
 import { signOut } from "./actions";
@@ -44,12 +45,13 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
     );
   }
 
-  const events = await listEvents();
+  const [events, photos] = await Promise.all([listEvents(), listPhotos()]);
   const todo = [
     !events.length && ["/dashboard/events", copy.wedding.todo.events],
     !wedding.brideParents && ["/dashboard/details", copy.wedding.todo.brideParents, true],
     !wedding.groomParents && ["/dashboard/details", copy.wedding.todo.groomParents, true],
     !wedding.openingText && ["/dashboard/details", copy.wedding.todo.openingText, true],
+    !photos.some((photo) => photo.role === "cover") && ["/dashboard/photos", copy.wedding.todo.cover, true],
   ].filter((item) => item !== false) as [string, string, boolean?][];
 
   return (

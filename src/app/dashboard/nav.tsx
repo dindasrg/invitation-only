@@ -8,6 +8,7 @@ const links = [
   ["/dashboard", copy.dashboard.overview],
   ["/dashboard/details", copy.dashboard.details],
   ["/dashboard/events", copy.dashboard.events],
+  ["/dashboard/photos", copy.dashboard.photos],
   ["/dashboard/template", copy.dashboard.design],
 ];
 

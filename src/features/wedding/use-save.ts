@@ -62,7 +62,7 @@ export function useSave(action: (form: FormData) => Promise<ActionResult>, onSav
 }
 
 /** Asks before unsaved typing is lost by closing the tab or following a link. */
-function useUnsavedWarning(active: boolean) {
+export function useUnsavedWarning(active: boolean) {
   useEffect(() => {
     if (!active) return;
     const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
