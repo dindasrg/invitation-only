@@ -8,6 +8,8 @@ type Props = {
   maxPax: number;
   initial: RsvpView | null;
   action: GuestActions["rsvp"] | null;
+  /** After the last event: nothing can be sent or changed. */
+  closed?: boolean;
   /** "sentence" words the form as a statement with large choices. */
   layout?: "compact" | "sentence";
 };
@@ -27,14 +29,17 @@ const submit =
   "min-h-12 w-full rounded-(--inv-radius) bg-(--inv-ink) px-5 text-lg font-bold text-(--inv-bg) " +
   "transition duration-[120ms] active:scale-[0.98] disabled:opacity-55";
 
-export function RsvpForm({ maxPax, initial, action, layout = "compact" }: Props) {
+export function RsvpForm({ maxPax, initial, action, closed, layout = "compact" }: Props) {
   const sentence = layout === "sentence";
   const [saved, setSaved] = useState(initial);
   const [editing, setEditing] = useState(!initial);
   const [status, setStatus] = useState(initial?.status ?? null);
-  const [pax, setPax] = useState(initial?.pax || 1);
+  // The couple may have lowered the limit since the last answer.
+  const [pax, setPax] = useState(Math.min(initial?.pax || 1, maxPax));
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  if (closed) return <p className="text-xl">{copy.invitation.rsvpClosed}</p>;
 
   if (saved && !editing) {
     return (

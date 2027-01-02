@@ -11,6 +11,7 @@ const links = [
   ["/dashboard/photos", copy.dashboard.photos],
   ["/dashboard/template", copy.dashboard.design],
   ["/dashboard/guests", copy.dashboard.guests],
+  ["/dashboard/responses", copy.dashboard.responses],
 ];
 
 /** Bottom tabs on phones, a left menu on wider screens. */

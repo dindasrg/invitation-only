@@ -45,6 +45,7 @@ export function Template({ invitation, guest, responses, actions }: TemplateProp
               layout="sentence"
               maxPax={guest.maxPax}
               initial={responses.rsvp}
+              closed={responses.rsvpClosed}
               action={actions?.rsvp ?? null}
             />
           </div>

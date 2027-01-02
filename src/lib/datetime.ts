@@ -58,3 +58,10 @@ export function formatTimeRange(startsAt: number, endsAt: number | null, timeZon
 export function dayKey(ms: number, timeZone: TimeZone) {
   return format(ms, timeZone, { year: "numeric", month: "2-digit", day: "2-digit" });
 }
+
+/** RSVP closes once the day of the last event is over, in that event's zone. */
+export function rsvpClosed(events: { startsAt: number; timezone: TimeZone }[], now = Date.now()) {
+  if (events.length === 0) return false;
+  const last = events.reduce((a, b) => (b.startsAt > a.startsAt ? b : a));
+  return utcToZoned(now, last.timezone).date > utcToZoned(last.startsAt, last.timezone).date;
+}

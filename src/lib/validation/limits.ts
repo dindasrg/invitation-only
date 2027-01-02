@@ -23,4 +23,5 @@ export const maxLength = {
   address: 300,
   mapsUrl: 500,
   note: 300,
+  wish: 500,
 } as const;

@@ -44,7 +44,12 @@ export function Template({ invitation, guest, responses, actions }: TemplateProp
         <div className={light}>
           <section id="rsvp" className={`${column} scroll-mt-14 py-20 text-center`}>
             <Heading>{copy.invitation.rsvpTitle}</Heading>
-            <RsvpForm maxPax={guest.maxPax} initial={responses.rsvp} action={actions?.rsvp ?? null} />
+            <RsvpForm
+              maxPax={guest.maxPax}
+              initial={responses.rsvp}
+              closed={responses.rsvpClosed}
+              action={actions?.rsvp ?? null}
+            />
           </section>
 
           <section className={`${column} pb-24 text-center`}>

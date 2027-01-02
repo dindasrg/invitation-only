@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { submitRsvp, submitWish } from "@/features/responses/guest-actions";
 import { copy } from "@/lib/copy/id";
 import { getInvitationBySlug } from "@/lib/data/public/invitation";
 import { toInvitationView } from "@/lib/invitation-view";
@@ -24,7 +25,8 @@ export async function generateMetadata({ params }: PageProps<"/invite/[slug]">):
 
 export default async function Invite({ params }: PageProps<"/invite/[slug]">) {
   await connection(); // always what is saved now
-  const data = await getInvitationBySlug((await params).slug);
+  const { slug } = await params;
+  const data = await getInvitationBySlug(slug);
   if (data.status === "notFound") notFound();
   if (data.status === "unpublished") {
     return (
@@ -44,8 +46,7 @@ export default async function Invite({ params }: PageProps<"/invite/[slug]">) {
       guest={data.guest}
       // Wishes have no public ID, so their place in the list serves as one.
       responses={{ ...responses, wishes: wishes.map((wish, i) => ({ id: String(i), ...wish })) }}
-      // Answering arrives with RSVP and wishes (Phase 7).
-      actions={null}
+      actions={{ rsvp: submitRsvp.bind(null, slug), wish: submitWish.bind(null, slug) }}
     />
   );
 }
