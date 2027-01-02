@@ -19,14 +19,24 @@ export async function listGuests() {
   });
 }
 
-export async function createGuest(input: GuestInput) {
+/** Adds all the guests or none, keeping the order they were given in. */
+export async function createGuests(names: string[], maxPax: number) {
   const wedding = await requireWedding();
-  const [row] = await getDb()
-    .insert(guests)
+  const now = Date.now();
+  const rows = names.map((name, index) => ({
+    ...pick({ name, maxPax }, editable),
     // A slug collision (1 in 2^50) fails the unique index; the couple can simply retry.
-    .values({ ...pick(input, editable), slug: guestSlug(input.name), weddingId: wedding.id })
-    .returning({ id: guests.id, slug: guests.slug });
-  return row;
+    slug: guestSlug(name),
+    weddingId: wedding.id,
+    // The list is sorted by this, so rows added together must differ.
+    createdAt: new Date(now + index),
+  }));
+
+  const db = getDb();
+  // D1 allows 100 bound parameters per query, and a row takes 7.
+  const chunks = Array.from({ length: Math.ceil(rows.length / 14) }, (_, i) => rows.slice(i * 14, i * 14 + 14));
+  const [first, ...rest] = chunks.map((chunk) => db.insert(guests).values(chunk));
+  if (first) await db.batch([first, ...rest]);
 }
 
 export async function updateGuest(id: string, patch: Partial<GuestInput>) {

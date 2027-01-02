@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button, buttonClass } from "@/components/ui/button";
 import { CreateForm } from "@/features/wedding/create-form";
+import { PublishControl } from "@/features/wedding/publish-control";
 import { requireUser } from "@/lib/auth/session";
 import { copy } from "@/lib/copy/id";
 import { listEvents } from "@/lib/data/couple/events";
@@ -53,6 +54,8 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
     !wedding.openingText && ["/dashboard/details", copy.wedding.todo.openingText, true],
     !photos.some((photo) => photo.role === "cover") && ["/dashboard/photos", copy.wedding.todo.cover, true],
   ].filter((item) => item !== false) as [string, string, boolean?][];
+  const published = wedding.status === "published";
+  const canPublish = !published && events.length > 0;
 
   return (
     <div className="max-w-xl">
@@ -60,13 +63,20 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
         {wedding.brideNickname} &amp; {wedding.groomNickname}
       </h1>
       <p className="mt-2 text-muted">
-        {wedding.status === "published" ? copy.wedding.published : copy.wedding.draft}
+        {published ? copy.wedding.published : copy.wedding.draft}
       </p>
-      <p className="mt-6">
-        <Link href="/preview" target="_blank" className={buttonClass("primary")}>
+      <PublishControl published={published} ready={events.length > 0}>
+        <Link href="/preview" target="_blank" className={buttonClass(canPublish ? "secondary" : "primary")}>
           {copy.wedding.preview}
         </Link>
-      </p>
+      </PublishControl>
+      {published && (
+        <p className="mt-4">
+          <Link href="/dashboard/guests" className={buttonClass("quiet", "px-0")}>
+            {copy.publish.guestsLink}
+          </Link>
+        </p>
+      )}
 
       <h2 className="mt-12 text-title font-bold">{copy.wedding.todoTitle}</h2>
       {todo.length === 0 ? (

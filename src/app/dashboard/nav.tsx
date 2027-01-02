@@ -10,6 +10,7 @@ const links = [
   ["/dashboard/events", copy.dashboard.events],
   ["/dashboard/photos", copy.dashboard.photos],
   ["/dashboard/template", copy.dashboard.design],
+  ["/dashboard/guests", copy.dashboard.guests],
 ];
 
 /** Bottom tabs on phones, a left menu on wider screens. */
@@ -22,11 +23,11 @@ export function DashboardNav() {
     >
       <ul className="flex md:sticky md:top-6 md:flex-col">
         {links.map(([href, label]) => (
-          <li key={href} className="flex-1">
+          <li key={href} className="flex-auto px-0.5 md:flex-none md:px-0">
             <Link
               href={href}
               aria-current={path === href ? "page" : undefined}
-              className="flex min-h-14 items-center justify-center text-sm font-semibold text-muted aria-[current=page]:text-pandan aria-[current=page]:underline aria-[current=page]:underline-offset-8 md:min-h-11 md:justify-start md:text-base"
+              className="flex min-h-14 items-center justify-center text-xs font-semibold min-[360px]:text-sm text-muted aria-[current=page]:text-pandan aria-[current=page]:underline aria-[current=page]:underline-offset-8 md:min-h-11 md:justify-start md:text-base"
             >
               {label}
             </Link>

@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { z } from "zod";
 import { createEvent, deleteEvent, listEvents, moveEvent, updateEvent } from "@/lib/data/couple/events";
-import { createWedding, getWedding, updateWedding } from "@/lib/data/couple/wedding";
+import { createWedding, getWedding, setPublished, updateWedding } from "@/lib/data/couple/wedding";
 import { copy } from "@/lib/copy/id";
 import { MAX_EVENTS } from "@/lib/validation/limits";
 import { createWeddingSchema, detailsSchema, eventSchema } from "@/lib/validation/wedding";
@@ -50,6 +50,12 @@ export async function saveDetails(form: FormData): Promise<ActionResult> {
 export async function switchTemplate(templateId: string): Promise<ActionResult> {
   if (typeof templateId !== "string" || !getTemplate(templateId)) return fail(copy.wedding.saveFailed);
   await updateWedding({ templateId });
+  return done();
+}
+
+export async function publishWedding(published: boolean): Promise<ActionResult> {
+  if (typeof published !== "boolean") return fail(copy.wedding.saveFailed);
+  if (!(await setPublished(published))) return fail(copy.publish.needsEvent);
   return done();
 }
 
