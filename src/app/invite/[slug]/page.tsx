@@ -5,6 +5,8 @@ import { submitRsvp, submitWish } from "@/features/responses/guest-actions";
 import { copy } from "@/lib/copy/id";
 import { getInvitationBySlug } from "@/lib/data/public/invitation";
 import { toInvitationView } from "@/lib/invitation-view";
+import { siteUrl } from "@/lib/site-url";
+import { SHARE_WIDTH } from "@/lib/validation/limits";
 import { getTemplateOrDefault } from "@/templates/registry";
 
 export async function generateMetadata({ params }: PageProps<"/invite/[slug]">): Promise<Metadata> {
@@ -20,7 +22,31 @@ export async function generateMetadata({ params }: PageProps<"/invite/[slug]">):
   }[data.status]();
 
   // The link is private: keep it out of search results and other sites' logs.
-  return { title, robots: { index: false, follow: false }, referrer: "strict-origin-when-cross-origin" };
+  const metadata: Metadata = {
+    title,
+    robots: { index: false, follow: false },
+    referrer: "strict-origin-when-cross-origin",
+  };
+  if (data.status !== "published") return metadata;
+
+  // The preview a chat app draws under the link: the couple and their cover photo.
+  const cover = data.photos.find((photo) => photo.role === "cover");
+  const width = cover && Math.min(cover.width, SHARE_WIDTH);
+  return {
+    ...metadata,
+    metadataBase: siteUrl(),
+    openGraph: {
+      title,
+      type: "website",
+      locale: "id_ID",
+      images: cover && {
+        url: `/media/${cover.storageKey}/share.jpg`,
+        width,
+        height: Math.round((cover.height * width!) / cover.width),
+        alt: copy.photos.coverAlt,
+      },
+    },
+  };
 }
 
 export default async function Invite({ params }: PageProps<"/invite/[slug]">) {

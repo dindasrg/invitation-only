@@ -25,3 +25,6 @@ export const maxLength = {
   note: 300,
   wish: 500,
 } as const;
+
+/** Width of the link-preview image. */
+export const SHARE_WIDTH = 800;
