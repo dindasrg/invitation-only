@@ -50,7 +50,12 @@ export type GuestActions = {
 export type CoverProps = { invitation: InvitationView; guest: GuestView };
 
 export type TemplateProps = CoverProps & {
-  responses: { rsvp: RsvpView | null; wish: WishView | null; wishes: PublicWish[] };
+  responses: {
+    rsvp: RsvpView | null;
+    rsvpClosed?: boolean;
+    wish: WishView | null;
+    wishes: PublicWish[];
+  };
   /** null in demo and preview: forms don't submit. */
   actions: GuestActions | null;
 };

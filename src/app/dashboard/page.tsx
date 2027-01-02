@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button, buttonClass } from "@/components/ui/button";
+import { Summary } from "@/features/responses/summary";
 import { CreateForm } from "@/features/wedding/create-form";
 import { PublishControl } from "@/features/wedding/publish-control";
 import { requireUser } from "@/lib/auth/session";
 import { copy } from "@/lib/copy/id";
 import { listEvents } from "@/lib/data/couple/events";
 import { listPhotos } from "@/lib/data/couple/photos";
+import { listResponses } from "@/lib/data/couple/responses";
 import { getWedding } from "@/lib/data/couple/wedding";
 import { defaultTemplateId, getTemplate, templates } from "@/templates/registry";
 import { signOut } from "./actions";
@@ -46,7 +48,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
     );
   }
 
-  const [events, photos] = await Promise.all([listEvents(), listPhotos()]);
+  const [events, photos, responses] = await Promise.all([listEvents(), listPhotos(), listResponses()]);
   const todo = [
     !events.length && ["/dashboard/events", copy.wedding.todo.events],
     !wedding.brideParents && ["/dashboard/details", copy.wedding.todo.brideParents, true],
@@ -76,6 +78,17 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
             {copy.publish.guestsLink}
           </Link>
         </p>
+      )}
+
+      {/* Kept after unpublishing, as long as there is something to show. */}
+      {responses.length > 0 && (published || responses.some((row) => row.rsvpStatus || row.wish)) && (
+        <>
+          <h2 className="mt-12 mb-4 text-title font-bold">{copy.responses.title}</h2>
+          <Summary rows={responses} />
+          <Link href="/dashboard/responses" className={buttonClass("quiet", "mt-2 px-0")}>
+            {copy.responses.seeAll}
+          </Link>
+        </>
       )}
 
       <h2 className="mt-12 text-title font-bold">{copy.wedding.todoTitle}</h2>

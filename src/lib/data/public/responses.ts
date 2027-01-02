@@ -1,11 +1,12 @@
 import "server-only";
+import { eq } from "drizzle-orm";
+import { rsvpClosed } from "@/lib/datetime";
 import { getDb } from "@/lib/db";
-import { rsvps, wishes } from "@/lib/db/schema";
+import { events, rsvps, wishes } from "@/lib/db/schema";
+import { maxLength } from "@/lib/validation/limits";
 import { findPublishedGuest } from "./guest";
 
-export const wishMaxLength = 500;
-
-/** False if the link can't answer or the input breaks a limit. */
+/** False if the link can't answer, RSVP has closed or the input breaks a limit. */
 export async function saveRsvp(slug: string, input: { status: "attending" | "declined"; pax: number }) {
   const guest = await findPublishedGuest(slug);
   if (!guest) return false;
@@ -16,6 +17,12 @@ export async function saveRsvp(slug: string, input: { status: "attending" | "dec
   if (status === "attending" && !(Number.isInteger(pax) && pax >= 1 && pax <= guest.maxPax)) {
     return false;
   }
+
+  const schedule = await getDb().query.events.findMany({
+    where: eq(events.weddingId, guest.weddingId),
+    columns: { startsAt: true, timezone: true },
+  });
+  if (rsvpClosed(schedule)) return false;
 
   await getDb()
     .insert(rsvps)
@@ -29,7 +36,7 @@ export async function saveWish(slug: string, input: { message: string }) {
   if (!guest || typeof input.message !== "string") return false;
 
   const message = input.message.trim();
-  if (!message || message.length > wishMaxLength) return false;
+  if (!message || message.length > maxLength.wish) return false;
 
   await getDb()
     .insert(wishes)

@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { copy } from "@/lib/copy/id";
+import { maxLength } from "@/lib/validation/limits";
 import type { GuestActions, WishView } from "@/templates/types";
 
-const limit = 500;
+const limit = maxLength.wish;
 
 type Props = { initial: WishView | null; action: GuestActions["wish"] | null };
 

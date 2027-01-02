@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { cache } from "react";
+import { rsvpClosed } from "@/lib/datetime";
 import { getDb } from "@/lib/db";
 import { events, guests, photos, rsvps, weddings, wishes } from "@/lib/db/schema";
 import { findGuest } from "./guest";
@@ -50,6 +51,11 @@ export const getInvitationBySlug = cache(async (slug: string) => {
     events: eventRows,
     photos: photoRows,
     guest: { name: guest.name, maxPax: guest.maxPax },
-    responses: { rsvp: rsvp ?? null, wish: wish ?? null, wishes: publicWishes },
+    responses: {
+      rsvp: rsvp ?? null,
+      rsvpClosed: rsvpClosed(eventRows),
+      wish: wish ?? null,
+      wishes: publicWishes,
+    },
   };
 });
