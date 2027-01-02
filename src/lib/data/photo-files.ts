@@ -1,6 +1,6 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { PHOTO_WIDTHS } from "@/lib/validation/limits";
+import { PHOTO_WIDTHS, SHARE_WIDTH } from "@/lib/validation/limits";
 
 /*
  * The files behind a photo row, kept in Workers KV. Each photo is a key prefix,
@@ -47,6 +47,20 @@ export async function makeVersions(bytes: ArrayBuffer) {
   const largest = await IMAGES.info(stream(files[files.length - 1]));
   if (!("width" in largest)) return null;
   return { files, width: largest.width, height: largest.height };
+}
+
+/**
+ * A JPEG copy for link previews, made when asked for: chat apps don't all show
+ * WebP, and WhatsApp skips large images. Null if there is no such photo.
+ */
+export async function makeShareImage(key: string) {
+  const original = await readFile(`${key}/${PHOTO_WIDTHS[1]}.webp`);
+  if (!original) return null;
+  const result = await images()
+    .input(original)
+    .transform({ width: SHARE_WIDTH, fit: "scale-down" })
+    .output({ format: "image/jpeg", quality: 75 });
+  return result.image();
 }
 
 export async function saveFiles(key: string, files: ArrayBuffer[]) {
